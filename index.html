@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0e14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NTSL Studio">
+<title>NTSL Studio — Robôs para Profit Pro</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#141925; --panel2:#1c2333; --line:#28304a;
+    --txt:#e7ecf5; --mut:#8a97b3; --acc:#2ee6a6; --acc2:#3b82f6;
+    --buy:#2ee6a6; --sell:#ff5c7a; --warn:#f5b94a; --rad:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);
+    -webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--acc2)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+  header{position:sticky;top:0;z-index:20;background:rgba(11,14,20,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .hbar{display:flex;align-items:center;gap:12px;padding:14px 16px;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+  .logo .mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));
+    display:grid;place-items:center;color:#06251c;font-weight:900;font-size:18px}
+  .logo small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+  .tabs{display:flex;gap:4px;margin-left:auto;background:var(--panel);padding:4px;border-radius:12px;border:1px solid var(--line)}
+  .tab{padding:8px 14px;border-radius:9px;border:0;background:transparent;color:var(--mut);
+    font-weight:600;cursor:pointer;font-size:14px;transition:.15s}
+  .tab.on{background:var(--panel2);color:var(--txt)}
+  .tab .cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;
+    background:var(--acc);color:#06251c;font-size:11px;font-weight:800;text-align:center}
+  main{padding:22px 0 80px}
+  h2{font-size:20px;margin-bottom:4px}
+  .sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}.tabs{width:100%;margin:0}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px}
+  .panel h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:12px}
+  .filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .chip{padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:transparent;
+    color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+  .chip.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+  .slist{display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow:auto}
+  .scard{text-align:left;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);
+    cursor:pointer;transition:.15s;color:var(--txt)}
+  .scard:hover{border-color:var(--acc2)}
+  .scard.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+  .scard .nm{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+  .scard .ds{font-size:12px;color:var(--mut);margin-top:3px}
+  .badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;text-transform:uppercase;letter-spacing:.4px}
+  .b-tend{background:rgba(59,130,246,.18);color:#7eb0ff}
+  .b-rev{background:rgba(245,185,74,.18);color:var(--warn)}
+  .b-romp{background:rgba(46,230,166,.16);color:var(--acc)}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.form{grid-template-columns:1fr}}
+  .fld label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:600}
+  .fld input,.fld select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);
+    background:var(--bg);color:var(--txt);font-size:14px;font-family:inherit}
+  .fld input:focus,.fld select:focus{outline:0;border-color:var(--acc2)}
+  .fld .hint{font-size:11px;color:#5e6a85;margin-top:3px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .btn{padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+    color:var(--txt);font-weight:700;font-size:14px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{border-color:var(--acc2)}
+  .btn.pri{background:linear-gradient(135deg,var(--acc),#27c894);color:#06251c;border:0}
+  .btn.gho{background:transparent}
+  .btn.dng{color:var(--sell)}
+  .code{position:relative;margin-top:16px}
+  .code pre{background:#070a10;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;
+    max-height:60vh;font-family:'Consolas','Courier New',monospace;font-size:13px;line-height:1.55;color:#cdd6e8;white-space:pre}
+  .code .kw{color:#ff8fb0}.code .fn{color:#7ee6c0}.code .nm{color:#f5b94a}.code .cm{color:#5e6a85;font-style:italic}
+  .copybar{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+  .mini{padding:6px 10px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);
+    color:var(--txt);cursor:pointer;font-weight:600}
+  .mini:hover{border-color:var(--acc)}
+  .empty{text-align:center;padding:50px 20px;color:var(--mut)}
+  .empty .ico{font-size:40px;margin-bottom:10px}
+  .saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .sv{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .sv .t{font-weight:700;font-size:15px}
+  .sv .m{font-size:12px;color:var(--mut);margin:4px 0 10px}
+  .sv .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--acc);
+    color:#06251c;padding:11px 20px;border-radius:11px;font-weight:700;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .disc{margin-top:14px;padding:11px 13px;border-radius:10px;background:rgba(245,185,74,.08);
+    border:1px solid rgba(245,185,74,.25);color:var(--warn);font-size:12px}
+  .stat{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .stat .c{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 16px;flex:1;min-width:120px}
+  .stat .c b{font-size:22px;display:block}.stat .c span{font-size:12px;color:var(--mut)}
+  .btbox{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .btbox.err{color:var(--warn);font-size:13px}
+  .bthd{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .btvd{margin-left:auto;font-weight:800;font-size:12px;letter-spacing:.4px}
+  .btgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
+  .btm{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px;text-align:center}
+  .btm b{font-size:20px;display:block}.btm span{font-size:11px;color:var(--mut)}
+  .bthint{font-size:11px;color:#5e6a85;margin-top:10px}
+  .pfbadge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;margin-left:6px}
+  textarea{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);
+    color:var(--txt);font-size:14px;font-family:inherit;line-height:1.6;resize:vertical}
+  textarea:focus{outline:0;border-color:var(--acc2)}
+  .nlchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .nlchips button{font-size:11px;padding:5px 10px;border-radius:18px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--mut);cursor:pointer}
+  .nlchips button:hover{border-color:var(--acc2);color:var(--txt)}
+  .understood{margin-top:14px;background:rgba(46,230,166,.07);border:1px solid rgba(46,230,166,.25);
+    border-radius:11px;padding:12px 14px}
+  .understood .ttl{font-weight:700;font-size:14px;margin-bottom:8px}
+  .understood .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .understood .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px;background:var(--panel2);color:var(--acc)}
+  .aibox{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .aibox summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mut)}
+  .aihint{font-size:12px;color:var(--mut);margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="logo">
+      <div class="mark">N</div>
+      <div>NTSL Studio<small>Robôs automatizados para Profit Pro · B3</small></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-tab="build" onclick="go('build')">Criar</button>
+      <button class="tab" data-tab="nl" onclick="go('nl')">Descrever</button>
+      <button class="tab" data-tab="saved" onclick="go('saved')">Minhas <span class="cnt" id="cnt">0</span></button>
+      <button class="tab" data-tab="help" onclick="go('help')">Ajuda</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- BUILD -->
+  <section id="build">
+    <h2>Criar estratégia automatizada</h2>
+    <p class="sub">Escolha um modelo, ajuste os parâmetros e copie o código NTSL pronto pro Profit. Tudo compila com primitivas validadas.</p>
+    <div class="grid">
+      <div class="panel">
+        <h3>Modelos de estratégia</h3>
+        <div class="filter" id="filter"></div>
+        <div class="slist" id="slist"></div>
+      </div>
+      <div class="panel">
+        <div id="builder"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESCREVER (linguagem natural -> NTSL) -->
+  <section id="nl" style="display:none">
+    <h2>Descreva a estratégia, o app codifica</h2>
+    <p class="sub">Escreva em português o que a estratégia faz. O app reconhece o tipo, extrai os parâmetros e gera o código NTSL — pronto pra ajustar e exportar.</p>
+    <div class="panel" style="max-width:840px">
+      <textarea id="nlText" rows="4" placeholder="Ex: cruzamento de média rápida 9 e lenta 50, com stop de 400, operando das 9h às 17h.
+Ex: estocástico que vende quando toca 95 e compra quando toca 5, gain 1000 e stop 500.
+Ex: rompimento dos topos e fundos das últimas 2 semanas, alvo 2.5 vezes o risco."></textarea>
+      <div class="nlchips" id="nlchips"></div>
+      <div class="row">
+        <button class="btn pri" onclick="nlGo()">🧠 Interpretar e codificar</button>
+        <button class="btn gho" onclick="document.getElementById('nlText').value='';document.getElementById('nlResult').innerHTML=''">Limpar</button>
+      </div>
+      <div id="nlResult"></div>
+      <details class="aibox">
+        <summary>⚙️ Modo IA (avançado · opcional · precisa de chave OpenAI)</summary>
+        <p class="aihint">O modo Heurístico acima é offline e <b>sempre compila</b>. O modo IA interpreta qualquer descrição livre, mas o código pode precisar de ajuste no Profit. Sua chave fica só no navegador.</p>
+        <div class="fld"><label>Chave OpenAI (sk-...)</label><input id="aiKey" type="password" placeholder="cole sua chave (salva localmente)"></div>
+        <div class="row"><button class="btn" onclick="aiGo()">✨ Codificar com IA</button></div>
+        <div id="aiResult"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- SAVED -->
+  <section id="saved" style="display:none">
+    <h2>Minhas estratégias</h2>
+    <p class="sub">Suas estratégias salvas ficam no navegador. Crie quantas quiser, edite, duplique e exporte.</p>
+    <div class="stat" id="stat"></div>
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn gho" onclick="exportAll()">⬇ Exportar tudo (JSON)</button>
+      <button class="btn gho" onclick="exportBundle()">⬇ Baixar todos os .txt</button>
+      <label class="btn gho" style="cursor:pointer">⬆ Importar JSON<input type="file" accept=".json" style="display:none" onchange="importJson(event)"></label>
+    </div>
+    <div id="savedList"></div>
+  </section>
+
+  <!-- HELP -->
+  <section id="help" style="display:none">
+    <h2>Como usar</h2>
+    <p class="sub">Do modelo ao robô operando no Profit.</p>
+    <div class="panel" style="max-width:760px">
+      <ol style="padding-left:20px;display:flex;flex-direction:column;gap:12px">
+        <li><b>Crie a estratégia</b> — na aba Criar, escolha o modelo, ajuste os parâmetros e clique em <b>Salvar</b>.</li>
+        <li><b>Copie o código</b> — botão Copiar (ou Baixar .txt).</li>
+        <li><b>No Profit Pro</b> — abra <i>Estratégias → Nova estratégia automatizada</i>, cole o código e compile (F9).</li>
+        <li><b>Teste no SIMULADOR</b> — rode 1-2 semanas no dado real sem dinheiro real. Backteste e otimize os parâmetros.</li>
+        <li><b>Conta real</b> — só depois, 1 contrato, com o stop diário que já vem embutido.</li>
+      </ol>
+      <div class="disc">⚠️ Day trade envolve risco real de perda. Nenhuma estratégia é recomendação de investimento. Sempre valide no simulador antes de operar capital real. As estratégias geram código técnico — a responsabilidade da operação é sua.</div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+// ════════════════════ MOTOR DE BACKTESTE (offline, dados bundlados) ════════════════════
+const _mean = a => a.reduce((x,y)=>x+y,0)/a.length;
+const COST = window.BARS ? Math.round(0.0002 * _mean(window.BARS.c)) : 26;
+function metrics(pnl){
+  if(pnl.length < 8) return {trades:pnl.length, win:0, pf:0, exp:0, net:0, thin:true};
+  let net=0,wins=0,sw=0,sl=0;
+  pnl.forEach(x=>{x-=COST; net+=x; if(x>0){wins++;sw+=x}else{sl+=x}});
+  return {trades:pnl.length, win:Math.round(wins/pnl.length*1000)/10,
+    pf: sl!==0 ? Math.round(sw/Math.abs(sl)*100)/100 : 99,
+    exp: Math.round(net/pnl.length), net: Math.round(net)};
+}
+function MAser(c,per,ema){const n=c.length,m=new Array(n).fill(null);
+  if(ema){const k=2/(per+1);let e=c[0];for(let i=0;i<n;i++){e=i?c[i]*k+e*(1-k):c[0];m[i]=e;}}
+  else{let s=0;for(let i=0;i<n;i++){s+=c[i];if(i>=per)s-=c[i-per];if(i>=per-1)m[i]=s/per;}}return m;}
+function pivots(h,l,lr){const n=h.length,ph=new Array(n).fill(true),pl=new Array(n).fill(true);
+  for(let j=1;j<=lr;j++)for(let i=0;i<n;i++){
+    if(i>=j){if(!(h[i]>h[i-j]))ph[i]=false;if(!(l[i]<l[i-j]))pl[i]=false;}
+    if(i+j<n){if(!(h[i]>h[i+j]))ph[i]=false;if(!(l[i]<l[i+j]))pl[i]=false;}}return[ph,pl];}
+function eodAt(B,t){return t===B.n-1 || B.day[t]!==B.day[t+1];}
+
+function simCrossover(p){const B=window.BARS,c=B.c,n=B.n,ema=p.tipo==='EMA';
+  const f=MAser(c,+p.rapida,ema),s=MAser(c,+p.lenta,ema);let pos=0,en=0;const pnl=[];
+  for(let t=1;t<n;t++){const eod=eodAt(B,t);
+    if(f[t]==null||s[t]==null||f[t-1]==null||s[t-1]==null)continue;
+    if(eod&&pos!==0){pnl.push(pos*(c[t]-en));pos=0;continue;}
+    const up=f[t-1]<=s[t-1]&&f[t]>s[t],dn=f[t-1]>=s[t-1]&&f[t]<s[t];
+    if(up&&pos<=0){if(pos!==0)pnl.push(pos*(c[t]-en));pos=1;en=c[t];}
+    else if(dn&&pos>=0){if(pos!==0)pnl.push(pos*(c[t]-en));pos=-1;en=c[t];}}
+  return metrics(pnl);}
+
+function simStoch(p){const B=window.BARS,c=B.c,h=B.h,l=B.l,n=B.n,per=+p.periodo;
+  const teto=+p.teto,piso=+p.piso,pura=String(p.modo).indexOf('Pura')>=0,alvo=+p.alvo,stop=+p.stop;
+  const fk=new Array(n).fill(null);
+  for(let i=per-1;i<n;i++){let lo=1e9,hi=-1e9;for(let j=0;j<per;j++){if(l[i-j]<lo)lo=l[i-j];if(h[i-j]>hi)hi=h[i-j];}fk[i]=hi>lo?(c[i]-lo)/(hi-lo)*100:50;}
+  const es=i=>(fk[i]!=null&&fk[i-1]!=null&&fk[i-2]!=null)?(fk[i]+fk[i-1]+fk[i-2])/3:null;
+  let pos=0,en=0,al=0,st=0;const pnl=[];
+  for(let t=per+2;t<n;t++){const eod=eodAt(B,t),e=es(t);if(e==null)continue;
+    if(!pura&&pos!==0){
+      if(pos>0){if(l[t]<=st){pnl.push(st-en);pos=0}else if(h[t]>=al){pnl.push(al-en);pos=0}else if(eod){pnl.push(c[t]-en);pos=0}}
+      else{if(h[t]>=st){pnl.push(en-st);pos=0}else if(l[t]<=al){pnl.push(en-al);pos=0}else if(eod){pnl.push(en-c[t]);pos=0}}}
+    if(pura&&eod&&pos!==0){pnl.push(pos*(c[t]-en));pos=0;continue;}
+    if(pos===0&&!eod){
+      if(e>=teto){pos=-1;en=c[t];al=en-alvo;st=en+stop;}
+      else if(e<=piso){pos=1;en=c[t];al=en+alvo;st=en-stop;}}
+    else if(pura&&pos!==0){
+      if(e>=teto&&pos>0){pnl.push(c[t]-en);pos=-1;en=c[t];}
+      else if(e<=piso&&pos<0){pnl.push(en-c[t]);pos=1;en=c[t];}}}
+  return metrics(pnl);}
+
+function simLevels(p,mode){const B=window.BARS,h=B.h,l=B.l,c=B.c,n=B.n;
+  const lr=+p.lr,lb=+p.lookback,zona=+p.zona,folga=+p.folga,rr=+(p.rr||p.rrmin||2),buf=+(p.buffer||50);
+  const[ph,pl]=pivots(h,l,lr);let pos=0,en=0,al=0,st=0,pend=null;const pnl=[];
+  for(let t=lb;t<n;t++){const eod=eodAt(B,t);
+    if(pos>0){if(l[t]<=st){pnl.push(st-en);pos=0}else if(h[t]>=al){pnl.push(al-en);pos=0}else if(eod){pnl.push(c[t]-en);pos=0}}
+    else if(pos<0){if(h[t]>=st){pnl.push(en-st);pos=0}else if(l[t]<=al){pnl.push(en-al);pos=0}else if(eod){pnl.push(en-c[t]);pos=0}}
+    if(pos===0&&pend&&!eod){
+      if(pend.d>0&&h[t]>=pend.trig){pos=1;en=pend.trig;al=pend.al;st=pend.st;}
+      else if(pend.d<0&&l[t]<=pend.trig){pos=-1;en=pend.trig;al=pend.al;st=pend.st;}}
+    pend=null;
+    if(pos===0&&!eod){let res=0,sup=0;
+      for(let k=t-lr;k>=t-lb;k--){if(ph[k]&&h[k]>c[t]&&(res===0||h[k]<res))res=h[k];if(pl[k]&&l[k]<c[t]&&l[k]>sup)sup=l[k];}
+      if(res>0&&sup>0){
+        if(mode==='romp'){
+          if(h[t]>=res-zona&&c[t]<=res+zona){const tg=res+buf,sp=res-folga;pend={d:1,trig:tg,st:sp,al:tg+rr*(tg-sp)};}
+          else if(l[t]<=sup+zona&&c[t]>=sup-zona){const tg=sup-buf,sp=sup+folga;pend={d:-1,trig:tg,st:sp,al:tg-rr*(sp-tg)};}}
+        else{
+          if(l[t]<=sup+zona&&c[t]>=sup-zona&&(res-c[t])>=rr*(c[t]-sup+folga)){pend={d:1,trig:h[t],al:res,st:sup-folga};}
+          else if(h[t]>=res-zona&&c[t]<=res+zona&&(c[t]-sup)>=rr*(res+folga-c[t])){pend={d:-1,trig:l[t],al:sup,st:res+folga};}}}}}
+  return metrics(pnl);}
+
+function simGradient(p){const B=window.BARS,c=B.c,h=B.h,l=B.l,n=B.n,per=+p.periodo,lim=+p.limiar,alvo=+p.alvo,stop=+p.stop;
+  const sT=per*(per-1)/2,sT2=(per-1)*per*(2*per-1)/6,den=per*sT2-sT*sT;let pos=0,en=0,sA=0;const pnl=[];
+  for(let t=per-1;t<n;t++){let sy=0,sty=0;for(let k=0;k<per;k++){sy+=c[t-k];sty+=(per-1-k)*c[t-k];}
+    const sl=(per*sty-sT*sy)/den,eod=eodAt(B,t);
+    if(pos>0){const st=en-stop,al=en+alvo;if(l[t]<=st){pnl.push(-stop);pos=0}else if(h[t]>=al){pnl.push(alvo);pos=0}else if(eod){pnl.push(c[t]-en);pos=0}}
+    else if(pos<0){const st=en+stop,al=en-alvo;if(h[t]>=st){pnl.push(-stop);pos=0}else if(l[t]<=al){pnl.push(alvo);pos=0}else if(eod){pnl.push(en-c[t]);pos=0}}
+    if(pos===0&&!eod){if(sl>lim&&sA<=lim){pos=1;en=c[t];}else if(sl<-lim&&sA>=-lim){pos=-1;en=c[t];}}
+    sA=sl;}
+  return metrics(pnl);}
+
+function simORB(p){const B=window.BARS,h=B.h,l=B.l,c=B.c,n=B.n,hm=B.hm;
+  const abre=+p.abre,fim=+p.fimRange,fil=+p.filtro,rmin=+p.rangeMin,stop=+p.stop,alvo=+p.alvo,maxT=+p.maxTrades,hf=+p.horaFim;
+  let pos=0,en=0,rMax=0,rMin=1e9,rSet=false,tH=0,cd=-1;const pnl=[];
+  for(let t=0;t<n;t++){if(B.day[t]!==cd){cd=B.day[t];rMax=0;rMin=1e9;rSet=false;tH=0;}
+    const tm=hm[t],eod=eodAt(B,t);
+    if(tm>=abre&&tm<fim){if(h[t]>rMax)rMax=h[t];if(l[t]<rMin)rMin=l[t];}
+    if(tm>=fim)rSet=true;
+    if(pos>0){const st=en-stop,al=en+alvo;if(l[t]<=st){pnl.push(-stop);pos=0}else if(h[t]>=al){pnl.push(alvo);pos=0}else if(eod){pnl.push(c[t]-en);pos=0}}
+    else if(pos<0){const st=en+stop,al=en-alvo;if(h[t]>=st){pnl.push(-stop);pos=0}else if(l[t]<=al){pnl.push(alvo);pos=0}else if(eod){pnl.push(en-c[t]);pos=0}}
+    if(pos===0&&rSet&&tm>=fim&&tm<hf&&(rMax-rMin)>=rmin&&tH<maxT&&!eod){
+      const bt=rMax+fil,st=rMin-fil;
+      if(h[t]>=bt){pos=1;en=bt;tH++;}else if(l[t]<=st){pos=-1;en=st;tH++;}}}
+  return metrics(pnl);}
+
+function simDonchian(p){const B=window.BARS,h=B.h,l=B.l,c=B.c,o=B.o,n=B.n;
+  const jan=+p.janela,tend=+p.tend,alvo=+p.alvo,stop=+p.stop,be=+p.breakeven,prot=+p.protege;
+  let pos=0,en=0;const pnl=[];
+  for(let t=Math.max(jan,tend);t<n;t++){const eod=eodAt(B,t);
+    if(pos>0){let st=en-stop;if(be>0&&h[t]>=en+be)st=en+prot;const al=en+alvo;
+      if(l[t]<=st){pnl.push(st-en);pos=0}else if(h[t]>=al){pnl.push(alvo);pos=0}else if(eod){pnl.push(c[t]-en);pos=0}}
+    else if(pos<0){let st=en+stop;if(be>0&&l[t]<=en-be)st=en-prot;const al=en-alvo;
+      if(h[t]>=st){pnl.push(en-st);pos=0}else if(l[t]<=al){pnl.push(alvo);pos=0}else if(eod){pnl.push(en-c[t]);pos=0}}
+    if(pos===0&&!eod){let mx=-1e9,mn=1e9;for(let i=1;i<=jan;i++){if(h[t-i]>mx)mx=h[t-i];if(l[t-i]<mn)mn=l[t-i];}
+      const bt=mx+1,st=mn-1;
+      if(c[t]>c[t-tend]&&c[t]>=o[t]&&h[t]>=bt){pos=1;en=bt;}
+      else if(c[t]<c[t-tend]&&c[t]<=o[t]&&l[t]<=st){pos=-1;en=st;}}}
+  return metrics(pnl);}
+
+const SIM={medias:p=>simCrossover(p),estocastico:p=>simStoch(p),rompimento:p=>simLevels(p,'romp'),
+  reversaoNivel:p=>simLevels(p,'rev'),gradiente:p=>simGradient(p),orb:p=>simORB(p),donchian:p=>simDonchian(p)};
+function backtest(type,params){try{return SIM[type](params);}catch(e){return null;}}
+</script>
+<script>
+// ════════════════════ MODELOS DE ESTRATÉGIA (geradores NTSL) ════════════════════
+const N = s => String(s);
+const STRATS = {
+  medias:{name:'Cruzamento de Médias',cat:'tend',desc:'Rápida cruza a lenta → opera a favor. Backteste: 9/72 melhor PF.',
+    params:[
+      {k:'tipo',l:'Tipo de média',t:'select',o:['SMA','EMA'],d:'SMA'},
+      {k:'rapida',l:'Média rápida',d:9},{k:'lenta',l:'Média lenta',d:72},
+      {k:'stop',l:'Stop proteção (pts)',d:500,h:'0 = sem stop'},
+      {k:'perdaDia',l:'Perda máx./dia (pts)',d:1500},
+      {k:'horaIni',l:'Hora início (HHMM)',d:'0930'},{k:'horaFim',l:'Hora fim (HHMM)',d:'1700'},
+      {k:'encerrar',l:'Encerrar (HHMM)',d:'1715'}],
+    gen:p=>{const ema=p.tipo==='EMA';
+      const vars=ema?`  rapida, lenta, rapidaAnt, lentaAnt : Float;`
+        :`  rapida, lenta, rapidaAnt, lentaAnt, somaR, somaL : Float;\n  k : Integer;`;
+      const calc=ema?`  rapida := Media(inRapida, Close, 1);\n  lenta  := Media(inLenta, Close, 1);`
+        :`  somaR := 0;\n  for k := 0 to inRapida - 1 do begin somaR := somaR + Close[k]; end;\n  rapida := somaR / inRapida;\n  somaL := 0;\n  for k := 0 to inLenta - 1 do begin somaL := somaL + Close[k]; end;\n  lenta := somaL / inLenta;`;
+      return `// CRUZAMENTO DE MEDIAS (${p.tipo}) - WINFUT - NTSL Studio
+input
+  inRapida(${p.rapida});
+  inLenta(${p.lenta});
+  inStop(${p.stop});
+  inPerdaMaxDia(${p.perdaDia});
+  inHoraIni(${p.horaIni});
+  inHoraFim(${p.horaFim});
+  ENCERRAR(${p.encerrar});
+
+var
+${vars}
+
+begin
+${calc}
+
+  if (Time > ENCERRAR) then begin ClosePosition; end;
+
+  if (lentaAnt > 0) and (Time > inHoraIni) and (Time < inHoraFim) and (DailyResult > -inPerdaMaxDia) then
+  begin
+    if (rapida > lenta) and (rapidaAnt <= lentaAnt) and (IsBought = False) then begin BuyAtMarket; end;
+    if (rapida < lenta) and (rapidaAnt >= lentaAnt) and (IsSold = False) then begin SellShortAtMarket; end;
+  end;
+
+  if (IsBought) and (inStop > 0) then begin SellToCoverStop(BuyPrice - inStop, BuyPrice - inStop - 100); end;
+  if (IsSold)   and (inStop > 0) then begin BuyToCoverStop(SellPrice + inStop, SellPrice + inStop + 100); end;
+
+  rapidaAnt := rapida;
+  lentaAnt  := lenta;
+end;`;}},
+
+  estocastico:{name:'Estocástico Reversão',cat:'rev',desc:'Toca 95 vende, toca 5 compra. Reversão nos extremos.',
+    params:[
+      {k:'modo',l:'Modo',t:'select',o:['Com stop/gain','Pura (sempre no mercado)'],d:'Com stop/gain'},
+      {k:'periodo',l:'Período',d:14},{k:'teto',l:'Teto (vende)',d:95},{k:'piso',l:'Piso (compra)',d:5},
+      {k:'alvo',l:'Stop gain (pts)',d:1000},{k:'stop',l:'Stop loss (pts)',d:500},
+      {k:'perdaDia',l:'Perda máx./dia (pts)',d:600},
+      {k:'horaIni',l:'Hora início',d:'0905'},{k:'horaFim',l:'Hora fim',d:'1730'},{k:'encerrar',l:'Encerrar',d:'1745'}],
+    gen:p=>{const pura=p.modo.indexOf('Pura')>=0;
+      const head=`// ESTOCASTICO REVERSAO ${pura?'PURA':'+ STOP/GAIN'} - WINFUT - NTSL Studio
+input
+  inPeriodo(${p.periodo});
+  inTeto(${p.teto});
+  inPiso(${p.piso});${pura?'':`
+  ALVO(${p.alvo});
+  STOP(${p.stop});
+  inPerdaMaxDia(${p.perdaDia});`}
+  inHoraIni(${p.horaIni});
+  inHoraFim(${p.horaFim});
+  ENCERRAR(${p.encerrar});
+
+var
+  estoc : Float;
+
+begin
+  estoc := (FastStochastic(inPeriodo) + FastStochastic(inPeriodo)[1] + FastStochastic(inPeriodo)[2]) / 3;
+`;
+      if(pura) return head+`
+  if (Time > ENCERRAR) then
+  begin
+    ClosePosition;
+  end
+  else
+  begin
+    if (estoc >= inTeto) and (IsSold = False) then begin SellShortAtMarket; end;
+    if (estoc <= inPiso) and (IsBought = False) then begin BuyAtMarket; end;
+  end;
+end;`;
+      return head+`
+  if (Time > ENCERRAR) then begin ClosePosition; end;
+
+  if (HasPosition = False) and (Time > inHoraIni) and (Time < inHoraFim) and (DailyResult > -inPerdaMaxDia) then
+  begin
+    if (estoc >= inTeto) then begin SellShortAtMarket; end;
+    if (estoc <= inPiso) then begin BuyAtMarket; end;
+  end;
+
+  if (IsBought) then
+  begin
+    SellToCoverLimit(BuyPrice + ALVO);
+    SellToCoverStop(BuyPrice - STOP, BuyPrice - STOP - 100);
+  end;
+  if (IsSold) then
+  begin
+    BuyToCoverLimit(SellPrice - ALVO);
+    BuyToCoverStop(SellPrice + STOP, SellPrice + STOP + 100);
+  end;
+end;`;}},
+
+  rompimento:{name:'Rompimento de Níveis',cat:'romp',desc:'Compra a quebra da resistência / vende a quebra do suporte. Backteste: PF 1.47.',
+    params:[
+      {k:'lookback',l:'Barras varridas',d:360,h:'~2 semanas em 15M'},
+      {k:'lr',l:'Largura do pivô',d:5},{k:'zona',l:'Zona de toque (pts)',d:150},
+      {k:'folga',l:'Stop além do nível (pts)',d:100},{k:'buffer',l:'Rompimento (pts)',d:50},
+      {k:'rr',l:'R:R (alvo = R x risco)',d:2.5},{k:'perdaDia',l:'Perda máx./dia (pts)',d:1200},
+      {k:'horaIni',l:'Hora início',d:'0930'},{k:'horaFim',l:'Hora fim',d:'1645'},{k:'encerrar',l:'Encerrar',d:'1700'}],
+    gen:p=>`// ROMPIMENTO DE NIVEIS (topos/fundos) - WINFUT 15M - NTSL Studio
+input
+  inLookback(${p.lookback});
+  inLR(${p.lr});
+  inZona(${p.zona});
+  inFolga(${p.folga});
+  inBuffer(${p.buffer});
+  inRR(${p.rr});
+  inPerdaMaxDia(${p.perdaDia});
+  inHoraIni(${p.horaIni});
+  inHoraFim(${p.horaFim});
+  ENCERRAR(${p.encerrar});
+
+var
+  resTopo, supFundo, alvo, stop, trig, risco : Float;
+  ehT, ehF : Boolean;
+  k, j : Integer;
+
+begin
+  resTopo := 0; supFundo := 0;
+  for k := inLR to inLookback do
+  begin
+    ehT := True; ehF := True;
+    for j := 1 to inLR do
+    begin
+      if (High[k] <= High[k + j]) then ehT := False;
+      if (High[k] <= High[k - j]) then ehT := False;
+      if (Low[k]  >= Low[k + j])  then ehF := False;
+      if (Low[k]  >= Low[k - j])  then ehF := False;
+    end;
+    if (ehT) and (High[k] > Close) then begin if (resTopo = 0) or (High[k] < resTopo) then resTopo := High[k]; end;
+    if (ehF) and (Low[k] < Close)  then begin if (Low[k] > supFundo) then supFundo := Low[k]; end;
+  end;
+
+  if (Time > ENCERRAR) then begin ClosePosition; end;
+
+  if (HasPosition = False) and (Time > inHoraIni) and (Time < inHoraFim)
+     and (DailyResult > -inPerdaMaxDia) and (resTopo > 0) and (supFundo > 0) then
+  begin
+    if (High >= resTopo - inZona) and (Close <= resTopo + inZona) then
+    begin
+      trig := resTopo + inBuffer; stop := resTopo - inFolga; risco := trig - stop;
+      BuyStop(trig); alvo := trig + inRR * risco;
+    end
+    else
+    if (Low <= supFundo + inZona) and (Close >= supFundo - inZona) then
+    begin
+      trig := supFundo - inBuffer; stop := supFundo + inFolga; risco := stop - trig;
+      SellShortStop(trig); alvo := trig - inRR * risco;
+    end;
+  end;
+
+  if (IsBought) then begin SellToCoverLimit(alvo); SellToCoverStop(stop, stop - 100); end;
+  if (IsSold)   then begin BuyToCoverLimit(alvo); BuyToCoverStop(stop, stop + 100); end;
+end;`},
+
+  reversaoNivel:{name:'Reversão em Níveis',cat:'rev',desc:'Compra no suporte, vende na resistência. Alvo = nível oposto.',
+    params:[
+      {k:'lookback',l:'Barras varridas',d:360},{k:'lr',l:'Largura do pivô',d:5},
+      {k:'zona',l:'Zona de toque (pts)',d:150},{k:'folga',l:'Stop além do nível (pts)',d:100},
+      {k:'rrmin',l:'R:R mínimo p/ entrar',d:1.5},{k:'perdaDia',l:'Perda máx./dia (pts)',d:1200},
+      {k:'horaIni',l:'Hora início',d:'0930'},{k:'horaFim',l:'Hora fim',d:'1645'},{k:'encerrar',l:'Encerrar',d:'1700'}],
+    gen:p=>`// REVERSAO EM NIVEIS (topos/fundos) - WINFUT 15M - NTSL Studio
+// Ideal p/ mercado LATERAL (em tendencia, prefira Rompimento de Niveis).
+input
+  inLookback(${p.lookback});
+  inLR(${p.lr});
+  inZona(${p.zona});
+  inFolga(${p.folga});
+  inRRmin(${p.rrmin});
+  inPerdaMaxDia(${p.perdaDia});
+  inHoraIni(${p.horaIni});
+  inHoraFim(${p.horaFim});
+  ENCERRAR(${p.encerrar});
+
+var
+  resTopo, supFundo, alvo, stop : Float;
+  ehT, ehF : Boolean;
+  k, j : Integer;
+
+begin
+  resTopo := 0; supFundo := 0;
+  for k := inLR to inLookback do
+  begin
+    ehT := True; ehF := True;
+    for j := 1 to inLR do
+    begin
+      if (High[k] <= High[k + j]) then ehT := False;
+      if (High[k] <= High[k - j]) then ehT := False;
+      if (Low[k]  >= Low[k + j])  then ehF := False;
+      if (Low[k]  >= Low[k - j])  then ehF := False;
+    end;
+    if (ehT) and (High[k] > Close) then begin if (resTopo = 0) or (High[k] < resTopo) then resTopo := High[k]; end;
+    if (ehF) and (Low[k] < Close)  then begin if (Low[k] > supFundo) then supFundo := Low[k]; end;
+  end;
+
+  if (Time > ENCERRAR) then begin ClosePosition; end;
+
+  if (HasPosition = False) and (Time > inHoraIni) and (Time < inHoraFim)
+     and (DailyResult > -inPerdaMaxDia) and (resTopo > 0) and (supFundo > 0) then
+  begin
+    if (Low <= supFundo + inZona) and (Close >= supFundo - inZona)
+       and ((resTopo - Close) >= inRRmin * (Close - supFundo + inFolga)) then
+    begin
+      BuyStop(High + MinPriceIncrement); alvo := resTopo; stop := supFundo - inFolga;
+    end
+    else
+    if (High >= resTopo - inZona) and (Close <= resTopo + inZona)
+       and ((Close - supFundo) >= inRRmin * (resTopo + inFolga - Close)) then
+    begin
+      SellShortStop(Low - MinPriceIncrement); alvo := supFundo; stop := resTopo + inFolga;
+    end;
+  end;
+
+  if (IsBought) then begin SellToCoverLimit(alvo); SellToCoverStop(stop, stop - 100); end;
+  if (IsSold)   then begin BuyToCoverLimit(alvo); BuyToCoverStop(stop, stop + 100); end;
+end;`},
+
+  gradiente:{name:'Gradiente Linear',cat:'tend',desc:'Inclinação da regressão linear. Cruza o limiar → opera a favor.',
+    params:[
+      {k:'periodo',l:'Janela da regressão',d:20},{k:'limiar',l:'Limiar (pts/barra)',d:8,h:'calibre com o indicador'},
+      {k:'stop',l:'Stop (pts)',d:300},{k:'alvo',l:'Alvo (pts)',d:750},
+      {k:'perdaDia',l:'Perda máx./dia (pts)',d:900},
+      {k:'horaIni',l:'Hora início',d:'0930'},{k:'horaFim',l:'Hora fim',d:'1700'},{k:'encerrar',l:'Encerrar',d:'1715'}],
+    gen:p=>`// GRADIENTE LINEAR (regressao OLS) - WINFUT - NTSL Studio
+input
+  inPeriodo(${p.periodo});
+  inLimiar(${p.limiar});
+  inStop(${p.stop});
+  inAlvo(${p.alvo});
+  inPerdaMaxDia(${p.perdaDia});
+  inHoraIni(${p.horaIni});
+  inHoraFim(${p.horaFim});
+  ENCERRAR(${p.encerrar});
+
+var
+  somaY, somaTY, somaT, somaT2, n, slope, slopeAnt, t : Float;
+  k : Integer;
+
+begin
+  n := inPeriodo; somaY := 0; somaTY := 0;
+  for k := 0 to inPeriodo - 1 do
+  begin
+    t := inPeriodo - 1 - k;
+    somaY := somaY + Close[k];
+    somaTY := somaTY + t * Close[k];
+  end;
+  somaT := n * (n - 1) / 2;
+  somaT2 := (n - 1) * n * (2 * n - 1) / 6;
+  slope := (n * somaTY - somaT * somaY) / (n * somaT2 - somaT * somaT);
+
+  if (Time > ENCERRAR) then begin ClosePosition; end;
+
+  if (HasPosition = False) and (Time > inHoraIni) and (Time < inHoraFim) and (DailyResult > -inPerdaMaxDia) then
+  begin
+    if (slope >  inLimiar) and (slopeAnt <=  inLimiar) then begin BuyAtMarket; end;
+    if (slope < -inLimiar) and (slopeAnt >= -inLimiar) then begin SellShortAtMarket; end;
+  end;
+
+  if (IsBought) then begin SellToCoverLimit(BuyPrice + inAlvo); SellToCoverStop(BuyPrice - inStop, BuyPrice - inStop - 100); end;
+  if (IsSold)   then begin BuyToCoverLimit(SellPrice - inAlvo); BuyToCoverStop(SellPrice + inStop, SellPrice + inStop + 100); end;
+
+  slopeAnt := slope;
+end;`},
+
+  orb:{name:'Rompimento da Abertura (ORB)',cat:'romp',desc:'Rompe a máx/mín dos 1os 30 min. Edge no impulso do dia.',
+    params:[
+      {k:'abre',l:'Abertura (HHMM)',d:'0900'},{k:'fimRange',l:'Fim do range (HHMM)',d:'0930'},
+      {k:'filtro',l:'Buffer rompimento (pts)',d:75},{k:'rangeMin',l:'Range mínimo (pts)',d:150},
+      {k:'stop',l:'Stop (pts)',d:300},{k:'alvo',l:'Alvo (pts)',d:750,h:'R:R 2.5:1 → breakeven 29%'},
+      {k:'maxTrades',l:'Máx. trades/dia',d:2},{k:'perdaDia',l:'Perda máx./dia (pts)',d:900},
+      {k:'horaFim',l:'Hora fim',d:'1600'},{k:'encerrar',l:'Encerrar',d:'1700'}],
+    gen:p=>`// ROMPIMENTO DA ABERTURA (ORB) - WINFUT - NTSL Studio
+input
+  inAbre(${p.abre});
+  inFimRange(${p.fimRange});
+  inFiltro(${p.filtro});
+  inRangeMin(${p.rangeMin});
+  inStop(${p.stop});
+  inAlvo(${p.alvo});
+  inMaxTrades(${p.maxTrades});
+  inPerdaMaxDia(${p.perdaDia});
+  inHoraFim(${p.horaFim});
+  ENCERRAR(${p.encerrar});
+
+var
+  rangeMax, rangeMin, tamRange, timeAnt : Float;
+  rangeSet, emPosicao : Boolean;
+  tradesHoje : Integer;
+
+begin
+  if (Time < timeAnt) or (timeAnt = 0) then
+  begin
+    rangeMax := 0; rangeMin := 9999999; rangeSet := False; tradesHoje := 0;
+  end;
+  timeAnt := Time;
+
+  if (Time >= inAbre) and (Time < inFimRange) then
+  begin
+    if (High > rangeMax) then rangeMax := High;
+    if (Low  < rangeMin) then rangeMin := Low;
+  end;
+  if (Time >= inFimRange) then rangeSet := True;
+  tamRange := rangeMax - rangeMin;
+
+  if (HasPosition) and (emPosicao = False) then tradesHoje := tradesHoje + 1;
+  emPosicao := HasPosition;
+
+  if (Time > ENCERRAR) then begin ClosePosition; end;
+
+  if rangeSet and (HasPosition = False) and (Time >= inFimRange) and (Time < inHoraFim)
+     and (tamRange >= inRangeMin) and (tradesHoje < inMaxTrades) and (DailyResult > -inPerdaMaxDia) then
+  begin
+    BuyStop(rangeMax + inFiltro);
+    SellShortStop(rangeMin - inFiltro);
+  end;
+
+  if (IsBought) then begin SellToCoverLimit(BuyPrice + inAlvo); SellToCoverStop(BuyPrice - inStop, BuyPrice - inStop - 100); end;
+  if (IsSold)   then begin BuyToCoverLimit(SellPrice - inAlvo); BuyToCoverStop(SellPrice + inStop, SellPrice + inStop + 100); end;
+end;`},
+
+  donchian:{name:'Rompimento Donchian + Tendência',cat:'romp',desc:'Rompe máx/mín de N barras só a favor da tendência. Com breakeven.',
+    params:[
+      {k:'janela',l:'Janela do canal',d:9},{k:'tend',l:'Filtro tendência (barras)',d:20},
+      {k:'alvo',l:'Stop gain (pts)',d:450},{k:'stop',l:'Stop loss (pts)',d:150},
+      {k:'breakeven',l:'Breakeven em (pts)',d:150,h:'0 = desliga'},{k:'protege',l:'Trava em entrada + (pts)',d:20},
+      {k:'perdaDia',l:'Perda máx./dia (pts)',d:450},
+      {k:'horaIni',l:'Hora início',d:'0905'},{k:'horaFim',l:'Hora fim',d:'1700'},{k:'encerrar',l:'Encerrar',d:'1715'}],
+    gen:p=>`// ROMPIMENTO DONCHIAN + TENDENCIA - WINFUT - NTSL Studio
+input
+  inJanela(${p.janela});
+  inTend(${p.tend});
+  ALVO(${p.alvo});
+  STOP(${p.stop});
+  inBreakeven(${p.breakeven});
+  inProtege(${p.protege});
+  inPerdaMaxDia(${p.perdaDia});
+  HORA_INICIO(${p.horaIni});
+  HORA_FIM(${p.horaFim});
+  ENCERRAR(${p.encerrar});
+
+var
+  maxN, minN : Float;
+  i : Integer;
+
+begin
+  if (Time > ENCERRAR) then begin ClosePosition; end;
+
+  if (HasPosition = False) and (Time > HORA_INICIO) and (Time < HORA_FIM) and (DailyResult > -inPerdaMaxDia) then
+  begin
+    maxN := High; minN := Low;
+    for i := 1 to inJanela do
+    begin
+      if (High[i] > maxN) then maxN := High[i];
+      if (Low[i]  < minN) then minN := Low[i];
+    end;
+    if (Close > Close[inTend]) and (Close >= Open) then begin BuyStop(maxN + MinPriceIncrement); end;
+    if (Close < Close[inTend]) and (Close <= Open) then begin SellShortStop(minN - MinPriceIncrement); end;
+  end;
+
+  if (IsBought) then
+  begin
+    SellToCoverLimit(BuyPrice + ALVO);
+    if (inBreakeven > 0) and (Close >= BuyPrice + inBreakeven) then
+      SellToCoverStop(BuyPrice + inProtege, BuyPrice + inProtege - 100)
+    else
+      SellToCoverStop(BuyPrice - STOP, BuyPrice - STOP - 100);
+  end;
+  if (IsSold) then
+  begin
+    BuyToCoverLimit(SellPrice - ALVO);
+    if (inBreakeven > 0) and (Close <= SellPrice - inBreakeven) then
+      BuyToCoverStop(SellPrice - inProtege, SellPrice - inProtege + 100)
+    else
+      BuyToCoverStop(SellPrice + STOP, SellPrice + STOP + 100);
+  end;
+end;`}
+};
+
+const CATS={all:'Todas',tend:'Tendência',rev:'Reversão',romp:'Rompimento'};
+const BADGE={tend:['b-tend','Tendência'],rev:['b-rev','Reversão'],romp:['b-romp','Rompimento']};
+let curStrat=null, curFilter='all', editId=null;
+
+// ════════════════════ UI ════════════════════
+function go(t){
+  ['build','nl','saved','help'].forEach(s=>document.getElementById(s).style.display=s===t?'block':'none');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  if(t==='saved')renderSaved();
+  if(t==='nl')renderNLchips();
+}
+// ════════════════════ DESCREVER → NTSL (parser heurístico offline) ════════════════════
+const NL_EXEMPLOS=[
+  'Cruzamento de média rápida 9 e lenta 50, stop 400, das 9h às 17h',
+  'Estocástico: vende ao tocar 95, compra ao tocar 5, gain 1000 stop 500',
+  'Rompimento dos topos e fundos das últimas 2 semanas, alvo 2.5x o risco',
+  'Compra no suporte e vende na resistência, reversão nos níveis',
+  'Tendência pela inclinação da regressão, período 20, alvo 750 stop 300',
+  'Rompimento do range de abertura dos primeiros 30 minutos'];
+function renderNLchips(){document.getElementById('nlchips').innerHTML=
+  NL_EXEMPLOS.map(e=>`<button onclick="document.getElementById('nlText').value=this.textContent">${e}</button>`).join('');}
+function parseNL(text){
+  const t=' '+text.toLowerCase()+' ';
+  const has=(...ws)=>ws.some(w=>t.includes(w));
+  const sc={medias:0,estocastico:0,rompimento:0,reversaoNivel:0,gradiente:0,orb:0,donchian:0};
+  if(has('média','media','cruzamento','cruza','médias','medias',' ema',' sma',' mm '))sc.medias+=3;
+  if(has('estocástic','estocastic','sobrecompr','sobrevend','oscilador'))sc.estocastico+=4;
+  if(has('abertura','primeiros minutos','primeiros 30','opening','range de abertura'))sc.orb+=5;
+  if(has('donchian','canal de','máxima das','maxima das','mínima das','minima das'))sc.donchian+=4;
+  if(has('gradiente','inclinaç','inclinac','regress','slope'))sc.gradiente+=5;
+  if(has('rompimento','rompe','rompend','romper','quebra'))sc.rompimento+=2;
+  if(has('suporte','resistência','resistencia','topo','fundo','nível','nivel')){
+    if(has('revers','reverte','fade','compra no suporte','vende na resist','volta'))sc.reversaoNivel+=3;
+    sc.rompimento+=1;sc.reversaoNivel+=1;}
+  if(has('tendência','tendencia','a favor','segue'))sc.gradiente+=1,sc.donchian+=1,sc.medias+=1;
+  let best='medias',bv=-1;for(const k in sc)if(sc[k]>bv){bv=sc[k];best=k;}
+  if(bv<=0)return null;
+  const num=re=>{const m=t.match(re);return m?+m[1]:null;};
+  const def={};STRATS[best].params.forEach(p=>def[p.k]=p.d);
+  const found=[];const set=(k,v,lbl)=>{if(v!=null&&!isNaN(v)&&def[k]!==undefined){def[k]=v;found.push(lbl||(k+' '+v));}};
+  set('rapida',num(/r[áa]pida\s*(?:de\s*)?(\d+)/),null);
+  set('lenta',num(/lenta\s*(?:de\s*)?(\d+)/),null);
+  if(best==='medias'){
+    const mm=t.match(/(\d+)\s*(?:[\/x]|cruzando|cruza|cruz\w*)\s*(?:a\s*(?:m[ée]dia\s*)?(?:de\s*)?)?(\d+)/);
+    if(mm){set('rapida',+mm[1],'rápida '+mm[1]);set('lenta',+mm[2],'lenta '+mm[2]);}}
+  if(has(' ema','exponencial')&&def.tipo!==undefined){def.tipo='EMA';found.push('EMA');}
+  set('periodo',num(/per[íi]odo\s*(?:de\s*)?(\d+)/),null);
+  set('stop',num(/stop\s*(?:loss\s*)?(?:de\s*)?(\d+)/),'stop '+num(/stop\s*(?:loss\s*)?(?:de\s*)?(\d+)/));
+  set('alvo',num(/(?:alvo|gain|ganho|gan)\s*(?:de\s*)?(\d+)/),'alvo '+num(/(?:alvo|gain|ganho|gan)\s*(?:de\s*)?(\d+)/));
+  if(best==='estocastico'){
+    const tv=num(/(?:vende|venda|topo|teto|sobrecompr\w*|toca\w*)\D{0,14}(\d{2,3})/);if(tv&&tv>=50)set('teto',tv,'teto '+tv);
+    const pv=num(/(?:compra|piso|fundo|sobrevend\w*)\D{0,14}(\d{1,2})/);if(pv!=null&&pv<50)set('piso',pv,'piso '+pv);}
+  const rr=t.match(/(\d(?:[.,]\d)?)\s*(?:x|vezes)/);if(rr&&(def.rr!==undefined||def.rrmin!==undefined)){const v=+rr[1].replace(',','.');set(def.rr!==undefined?'rr':'rrmin',v,'R:R '+v);}
+  const hi=t.match(/(?:das|de|abr\w*|a partir d\w*)\s*(\d{1,2})\s*[:h]?\s*(\d{2})?/);
+  if(hi&&def.horaIni!==undefined){const hh=hi[1].padStart(2,'0'),mn=(hi[2]||'00');set('horaIni',+(hh+mn),'início '+hh+':'+mn);}
+  if(/duas semanas|2 semanas/.test(t)&&def.lookback!==undefined)set('lookback',360,'2 semanas');
+  if(/(um|1)\s*m[êe]s/.test(t)&&def.lookback!==undefined)set('lookback',720,'1 mês');
+  return {type:best,params:def,found};
+}
+function nlGo(){
+  const txt=document.getElementById('nlText').value.trim();
+  const el=document.getElementById('nlResult');
+  if(!txt){el.innerHTML='';toast('Escreva a estratégia primeiro');return;}
+  const r=parseNL(txt);
+  if(!r){el.innerHTML=`<div class="btbox err">Não reconheci a estratégia. Tente citar: cruzamento de médias, estocástico, rompimento, suporte/resistência, gradiente ou abertura. Ou use o modo IA abaixo.</div>`;return;}
+  const code=STRATS[r.type].gen(r.params);
+  const tags=r.found.length?r.found.map(f=>`<span class="tag">${f}</span>`).join(''):'<span class="tag">parâmetros padrão</span>';
+  el.innerHTML=`<div class="understood">
+      <div class="ttl">🧠 Entendi: <b>${STRATS[r.type].name}</b></div>
+      <div class="tags">${tags}</div></div>
+    <div class="code"><div class="copybar">
+      <button class="mini" onclick='nlOpen(${JSON.stringify(r.type)},${JSON.stringify(r.params)})'>ajustar no builder</button>
+      <button class="mini" onclick='navigator.clipboard.writeText(this.closest(".code").querySelector("pre").innerText).then(()=>toast("Copiado!"))'>copiar</button>
+    </div><pre>${highlight(code)}</pre></div>`;
+  toast('Estratégia codificada ✓');
+}
+function nlOpen(type,params){curStrat=type;editId=null;
+  STRATS[type].params.forEach(pm=>pm._v=params[pm.k]);
+  go('build');renderList();renderBuilder();
+  STRATS[type].params.forEach(pm=>delete pm._v);}
+async function aiGo(){
+  const txt=document.getElementById('nlText').value.trim();
+  const key=document.getElementById('aiKey').value.trim();
+  const el=document.getElementById('aiResult');
+  if(!txt)return toast('Escreva a estratégia no campo acima');
+  if(!key)return toast('Cole sua chave OpenAI');
+  localStorage.setItem('ntsl_aikey',key);
+  el.innerHTML=`<div class="btbox">Gerando com IA…</div>`;
+  const sys=`Você gera estratégias day trade em NTSL (Profit Pro / Nelogica). Responda APENAS com o código NTSL, sem explicação.
+REGRAS DE SINTAXE (use só estas primitivas que compilam):
+input com inX(valor); ; var x: Float; ; begin...end;
+Tempo: Time em HHMM (0905). Posicao: HasPosition, IsBought, IsSold. Preco: Close,Open,High,Low,High[k],Low[k],Close[k]. BuyPrice,SellPrice,MinPriceIncrement,DailyResult.
+Ordens entrada: BuyAtMarket; SellShortAtMarket; BuyStop(preco); SellShortStop(preco); ClosePosition;
+Stop/Gain (recolocar a cada barra enquanto IsBought/IsSold): SellToCoverLimit(BuyPrice+alvo); SellToCoverStop(BuyPrice-stop, BuyPrice-stop-100); BuyToCoverLimit(SellPrice-alvo); BuyToCoverStop(SellPrice+stop, SellPrice+stop+100);
+Medias: faca media simples por loop (for k:=0 to per-1 do soma:=soma+Close[k];). Estocastico lento = (FastStochastic(p)+FastStochastic(p)[1]+FastStochastic(p)[2])/3.
+Sempre: filtro de horario, ClosePosition no fim do dia, e gate (HasPosition=False) antes de abrir.`;
+  try{
+    const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:'gpt-4o',temperature:0.2,
+        messages:[{role:'system',content:sys},{role:'user',content:txt}]})});
+    if(!res.ok){const e=await res.text();el.innerHTML=`<div class="btbox err">Erro da API (${res.status}). Confira a chave/saldo.</div>`;return;}
+    const data=await res.json();let code=(data.choices[0].message.content||'').replace(/```\w*\n?/g,'').trim();
+    el.innerHTML=`<div class="understood"><div class="ttl">✨ Código gerado pela IA</div>
+      <div class="tags"><span class="tag">verifique a compilação no Profit (F9)</span></div></div>
+      <div class="code"><div class="copybar"><button class="mini" onclick='navigator.clipboard.writeText(this.closest(".code").querySelector("pre").innerText).then(()=>toast("Copiado!"))'>copiar</button></div>
+      <pre>${highlight(code)}</pre></div>`;
+    toast('IA gerou o código ✓');
+  }catch(e){el.innerHTML=`<div class="btbox err">Falha de rede. O modo IA precisa de internet.</div>`;}
+}
+function renderFilter(){
+  document.getElementById('filter').innerHTML=Object.entries(CATS).map(([k,v])=>
+    `<button class="chip ${k===curFilter?'on':''}" onclick="setFilter('${k}')">${v}</button>`).join('');
+}
+function setFilter(k){curFilter=k;renderFilter();renderList();}
+function renderList(){
+  const el=document.getElementById('slist');
+  el.innerHTML=Object.entries(STRATS).filter(([id,s])=>curFilter==='all'||s.cat===curFilter)
+    .map(([id,s])=>{const[bc,bt]=BADGE[s.cat];
+      return `<button class="scard ${id===curStrat?'on':''}" onclick="pick('${id}')">
+        <div class="nm">${s.name}<span class="badge ${bc}">${bt}</span></div>
+        <div class="ds">${s.desc}</div></button>`}).join('');
+}
+function pick(id){curStrat=id;editId=null;renderList();renderBuilder();}
+function renderBuilder(){
+  const b=document.getElementById('builder');
+  if(!curStrat){b.innerHTML=`<div class="empty"><div class="ico">🤖</div>Escolha um modelo à esquerda para começar a montar seu robô.</div>`;return;}
+  const s=STRATS[curStrat];
+  b.innerHTML=`<h3>${editId?'Editando':'Configurar'}: ${s.name}</h3>
+    <div class="form" id="form">${s.params.map(pm=>fieldHtml(pm)).join('')}</div>
+    <div class="row">
+      <button class="btn pri" onclick="saveStrat()">💾 ${editId?'Atualizar':'Salvar estratégia'}</button>
+      <button class="btn" onclick="runBT()">📊 Backtestar</button>
+      <button class="btn" onclick="copyCode()">📋 Copiar código</button>
+      <button class="btn gho" onclick="dlCode()">⬇ Baixar .txt</button>
+    </div>
+    <div id="btResult"></div>
+    <div class="code"><div class="copybar"><button class="mini" onclick="copyCode()">copiar</button></div>
+      <pre id="codeOut"></pre></div>
+    <div class="disc">⚠️ Gera código técnico. Teste no simulador antes de capital real. Não é recomendação de investimento.</div>`;
+  document.querySelectorAll('#form input,#form select').forEach(i=>i.addEventListener('input',updateCode));
+  updateCode();
+}
+function btCard(m){
+  if(!m)return `<div class="btbox err">Não foi possível backtestar esta configuração.</div>`;
+  if(m.thin)return `<div class="btbox err">Amostra insuficiente (${m.trades} trades) — afrouxe os filtros para gerar sinais.</div>`;
+  const ok=m.pf>=1, cor=ok?'var(--buy)':'var(--sell)', vd=ok?'POSITIVA ✓':'NEGATIVA ✗';
+  return `<div class="btbox">
+    <div class="bthd">Backteste <span style="color:var(--mut);font-weight:500">· ${window.BARS.src} · ${window.BARS.from} a ${window.BARS.to}</span>
+      <span class="btvd" style="color:${cor}">${vd}</span></div>
+    <div class="btgrid">
+      <div class="btm"><b style="color:${cor}">${m.pf}</b><span>Fator de Lucro</span></div>
+      <div class="btm"><b>${m.win}%</b><span>Acerto</span></div>
+      <div class="btm"><b style="color:${m.exp>=0?'var(--buy)':'var(--sell)'}">${m.exp>=0?'+':''}${m.exp}</b><span>Exp./trade (pts)</span></div>
+      <div class="btm"><b>${m.net>=0?'+':''}${m.net}</b><span>Líquido (pts)</span></div>
+      <div class="btm"><b>${m.trades}</b><span>Trades</span></div>
+    </div>
+    <div class="bthint">Proxy Ibov 15M, ~3 meses, custo ${COST} pts/trade. Triagem — valide no WIN real no Profit.</div>
+  </div>`;
+}
+function runBT(){
+  if(!window.BARS){toast('Dados não carregados');return;}
+  const m=backtest(curStrat,readForm());
+  document.getElementById('btResult').innerHTML=btCard(m);
+  if(m&&!m.thin)toast(m.pf>=1?'Expectância positiva ✓':'Expectância negativa ✗');
+}
+function fieldHtml(pm){
+  const v=pm._v!==undefined?pm._v:pm.d;
+  if(pm.t==='select')return `<div class="fld"><label>${pm.l}</label>
+    <select data-k="${pm.k}">${pm.o.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>
+    ${pm.h?`<div class="hint">${pm.h}</div>`:''}</div>`;
+  return `<div class="fld"><label>${pm.l}</label>
+    <input data-k="${pm.k}" value="${v}">${pm.h?`<div class="hint">${pm.h}</div>`:''}</div>`;
+}
+function readForm(){
+  const p={};document.querySelectorAll('#form [data-k]').forEach(i=>{
+    let val=i.value.trim();p[i.dataset.k]=(i.tagName==='SELECT')?val:val;});
+  return p;
+}
+function genCode(){const p=readForm();return STRATS[curStrat].gen(p);}
+function highlight(code){
+  const kw=/\b(input|var|begin|end|if|then|else|for|to|do|and|or|not|True|False)\b/g;
+  const fn=/\b(BuyStop|SellShortStop|BuyAtMarket|SellShortAtMarket|SellToCoverLimit|SellToCoverStop|BuyToCoverLimit|BuyToCoverStop|ClosePosition|FastStochastic|Media|MinPriceIncrement|DailyResult|HasPosition|IsBought|IsSold|BuyPrice|SellPrice|High|Low|Close|Open|Time)\b/g;
+  return code.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/(\/\/[^\n]*)/g,'<span class="cm">$1</span>')
+    .replace(kw,'<span class="kw">$1</span>').replace(fn,'<span class="fn">$1</span>');
+}
+function updateCode(){const c=genCode();document.getElementById('codeOut').innerHTML=highlight(c);}
+function copyCode(){navigator.clipboard.writeText(genCode()).then(()=>toast('Código copiado!'));}
+function dlCode(){const p=readForm();download((p.nome||STRATS[curStrat].name).replace(/\s+/g,'-').toLowerCase()+'.txt',genCode());}
+
+// ════════════════════ SALVAR / CRUD ════════════════════
+const KEY='ntsl_studio_v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function persist(a){localStorage.setItem(KEY,JSON.stringify(a));updateCnt();}
+function updateCnt(){document.getElementById('cnt').textContent=load().length;}
+function saveStrat(){
+  const p=readForm();const all=load();
+  const nm=prompt('Nome da estratégia:',editId?(all.find(x=>x.id===editId)||{}).name:STRATS[curStrat].name+' '+(all.length+1));
+  if(!nm)return;
+  if(editId){const ix=all.findIndex(x=>x.id===editId);if(ix>=0){all[ix].name=nm;all[ix].params=p;all[ix].type=curStrat;}}
+  else{all.push({id:'s'+Date.now(),name:nm,type:curStrat,params:p,created:new Date().toLocaleDateString('pt-BR')});}
+  persist(all);editId=null;toast('Estratégia salva!');renderBuilder();
+}
+function renderSaved(){
+  const all=load();updateCnt();
+  const cats={};all.forEach(s=>cats[STRATS[s.type].cat]=(cats[STRATS[s.type].cat]||0)+1);
+  document.getElementById('stat').innerHTML=
+    `<div class="c"><b>${all.length}</b><span>estratégias criadas</span></div>
+     <div class="c"><b>${cats.tend||0}</b><span>tendência</span></div>
+     <div class="c"><b>${cats.rev||0}</b><span>reversão</span></div>
+     <div class="c"><b>${cats.romp||0}</b><span>rompimento</span></div>`;
+  const el=document.getElementById('savedList');
+  if(!all.length){el.innerHTML=`<div class="empty"><div class="ico">📂</div>Nenhuma estratégia salva ainda. Vá em <b>Criar</b> e monte a primeira.</div>`;return;}
+  el.innerHTML=`<div class="saved">`+all.map(s=>{const[bc,bt]=BADGE[STRATS[s.type].cat];
+    return `<div class="sv"><div class="t">${s.name}<span id="pf-${s.id}"></span></div>
+      <div class="m"><span class="badge ${bc}">${bt}</span> ${STRATS[s.type].name} · ${s.created}</div>
+      <div class="acts">
+        <button class="mini" onclick="btSaved('${s.id}')">📊 Backtest</button>
+        <button class="mini" onclick="copySaved('${s.id}')">📋 Copiar</button>
+        <button class="mini" onclick="dlSaved('${s.id}')">⬇ .txt</button>
+        <button class="mini" onclick="editSaved('${s.id}')">✏ Editar</button>
+        <button class="mini" onclick="dupSaved('${s.id}')">⧉ Duplicar</button>
+        <button class="mini" style="color:var(--sell)" onclick="delSaved('${s.id}')">🗑</button>
+      </div></div>`}).join('')+`</div>`;
+}
+function btSaved(id){const s=load().find(x=>x.id===id);const m=backtest(s.type,s.params);
+  const el=document.getElementById('pf-'+id);
+  if(!m||m.thin){el.innerHTML=`<span class="pfbadge" style="background:rgba(245,185,74,.15);color:var(--warn)">amostra baixa</span>`;return;}
+  const ok=m.pf>=1,cor=ok?'var(--buy)':'var(--sell)';
+  el.innerHTML=`<span class="pfbadge" style="background:${ok?'rgba(46,230,166,.15)':'rgba(255,92,122,.15)'};color:${cor}">PF ${m.pf} · ${m.win}%</span>`;
+  toast('PF '+m.pf+(ok?' ✓':' ✗'));
+}
+function codeOf(s){return STRATS[s.type].gen(s.params);}
+function copySaved(id){const s=load().find(x=>x.id===id);navigator.clipboard.writeText(codeOf(s)).then(()=>toast('Copiado!'));}
+function dlSaved(id){const s=load().find(x=>x.id===id);download(s.name.replace(/\s+/g,'-').toLowerCase()+'.txt',codeOf(s));}
+function editSaved(id){const s=load().find(x=>x.id===id);curStrat=s.type;editId=id;
+  const def=STRATS[s.type];def.params.forEach(pm=>pm._v=s.params[pm.k]);
+  go('build');renderList();renderBuilder();def.params.forEach(pm=>delete pm._v);}
+function dupSaved(id){const all=load();const s=all.find(x=>x.id===id);
+  all.push({...s,id:'s'+Date.now(),name:s.name+' (cópia)',created:new Date().toLocaleDateString('pt-BR')});
+  persist(all);renderSaved();toast('Duplicada!');}
+function delSaved(id){if(!confirm('Excluir esta estratégia?'))return;persist(load().filter(x=>x.id!==id));renderSaved();}
+
+// ════════════════════ EXPORT / IMPORT ════════════════════
+function exportAll(){download('ntsl-studio-backup.json',JSON.stringify(load(),null,2));}
+function exportBundle(){const all=load();if(!all.length)return toast('Nada para exportar');
+  let txt='';all.forEach(s=>{txt+='// ===== '+s.name+' =====\n'+codeOf(s)+'\n\n\n';});
+  download('minhas-estrategias-ntsl.txt',txt);}
+function importJson(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const arr=JSON.parse(r.result);if(!Array.isArray(arr))throw 0;
+    const all=load();arr.forEach(s=>{s.id='s'+Date.now()+Math.random();all.push(s);});
+    persist(all);renderSaved();toast('Importado!');}catch(x){toast('Arquivo inválido');}};r.readAsText(f);}
+
+// ════════════════════ UTILS ════════════════════
+function download(name,content){const b=new Blob([content],{type:'text/plain'});const u=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+let tT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),1800);}
+
+// init
+renderFilter();renderList();renderBuilder();updateCnt();
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
